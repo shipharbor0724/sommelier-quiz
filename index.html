@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ソムリエ試験対策「合格への一歩」</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8f9fa;
+      color: #333333;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 600px;
+      background: #ffffff;
+      min-height: 100vh;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #2c3e50;
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+    .home-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .content {
+      padding: 20px;
+      flex: 1;
+      box-sizing: border-box;
+    }
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+    }
+    .hero {
+      text-align: center;
+      padding: 36px 0;
+    }
+    .hero h2 {
+      font-size: 1.5rem;
+      color: #2c3e50;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .hero p {
+      color: #666666;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+    .btn-primary {
+      background: #c0392b;
+      color: #ffffff;
+      border: none;
+      padding: 15px 20px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-secondary {
+      background: #4a5568;
+      color: #ffffff;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 12px;
+    }
+    .card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      padding: 18px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .card:hover {
+      border-color: #2c3e50;
+      background: #f7fafc;
+    }
+    .card h3 {
+      margin: 0 0 6px 0;
+      color: #2c3e50;
+      font-size: 1.05rem;
+    }
+    .card p {
+      margin: 0;
+      color: #666666;
+      font-size: 0.9rem;
+    }
+    .list-row {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .list-row:hover {
+      border-color: #2c3e50;
+      background: #f7fafc;
+    }
+    .back-btn {
+      background: transparent;
+      border: none;
+      color: #4a5568;
+      padding: 0;
+      margin-bottom: 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .status-box {
+      background: #edf2f7;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+    .progress-bar {
+      display: flex;
+      justify-content: space-between;
+      background: #edf2f7;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: bold;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .options-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .opt-btn {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      padding: 13px 15px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    .opt-btn:hover {
+      border-color: #2c3e50;
+      background: #f7fafc;
+    }
+    .pass-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e0;
+      color: #4a5568;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .feedback {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 8px;
+      background: #f7fafc;
+      border-left: 4px solid #2c3e50;
+      display: none;
+    }
+    .feedback.ok {
+      border-left-color: #2f855a;
+      background: #f0fff4;
+    }
+    .feedback.ng {
+      border-left-color: #c53030;
+      background: #fff5f5;
+    }
+    .feedback.pass {
+      border-left-color: #d69e2e;
+      background: #fffaf0;
+    }
+    .next-btn {
+      margin-top: 14px;
+      width: 100%;
+      background: #2c3e50;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <header>
+    <h1>ソムリエ試験対策「合格への一歩」</h1>
+    <button type="button" class="home-btn" id="home-btn" style="display:none;" onclick="goScreen('screen-dashboard')">ホームへ</button>
+  </header>
+
+  <div class="content">
+    <div id="screen-lp" class="screen active">
+      <div class="hero">
+        <h2>絶対合格への全問題。<br>あなたの実力を証明する、合格への道。</h2>
+        <p>章ごとの直結テスト、パス機能、そして本番比率を意識した総合模試で合格を掴む。</p>
+        <button type="button" class="btn-primary" onclick="goScreen('screen-checkout')">問題を解く（月額サブスク）</button>
+      </div>
+    </div>
+
+    <div id="screen-checkout" class="screen">
+      <button type="button" class="back-btn" onclick="goScreen('screen-lp')">＜ 戻る</button>
+      <h2>会員登録 ＆ サブスク決済</h2>
+      <p style="font-size:0.9rem; color:#666;">※Stripe決済エリア</p>
+      <div style="border:1px solid #e2e8f0; padding:18px; border-radius:8px; margin-top:14px;">
+        <button type="button" class="btn-secondary" onclick="goScreen('screen-dashboard')">テストログイン（開発確認用） ➔</button>
+      </div>
+    </div>
+
+    <div id="screen-dashboard" class="screen">
+      <div class="status-box">
+        <div><strong>蓄積パス問題（要復習）：</strong><span id="pass-count">0</span> 問</div>
+        <div id="sync-status" style="margin-top:6px; font-size:0.84rem; color:#555;">スプレッドシートを確認中...</div>
+      </div>
+
+      <div class="card" onclick="openCategories()">
+        <h3>📚 大分類を選ぶ</h3>
+        <p>章（大分類・チャプター）ごとに問題を選んで解く。</p>
+      </div>
+      <div class="card" onclick="startPassQuiz()" style="border-left:4px solid #d69e2e;">
+        <h3>🔥 弱点・パス問題一網打尽モード</h3>
+        <p>「わからない / パスする」を押した問題だけを復習する。</p>
+      </div>
+      <div class="card" onclick="startMockQuiz()" style="border-left:4px solid #c0392b;">
+        <h3>🏆 総合模試（最大120問）</h3>
+        <p>登録されている問題からランダムに出題して実力を試す。</p>
+      </div>
+    </div>
+
+    <div id="screen-categories" class="screen">
+      <button type="button" class="back-btn" onclick="goScreen('screen-dashboard')">＜ ホームに戻る</button>
+      <h2>大分類を選択</h2>
+      <div id="category-list"></div>
+    </div>
+
+    <div id="screen-chapters" class="screen">
+      <button type="button" class="back-btn" onclick="openCategories()">＜ 大分類に戻る</button>
+      <h2 id="chapter-heading" style="font-size:1.1rem;">チャプターを選択</h2>
+      <div id="chapter-list"></div>
+    </div>
+
+    <div id="screen-quiz" class="screen">
+      <button type="button" class="back-btn" onclick="goScreen('screen-dashboard')">＜ ホームに戻る</button>
+      <h2 id="quiz-title" style="font-size:1rem; color:#555; margin-top:0;"></h2>
+
+      <div class="progress-bar">
+        <span id="quiz-progress">問題 0 / 0</span>
+        <span>正答率: <strong id="quiz-rate">0</strong>%</span>
+      </div>
+
+      <div id="quiz-body">
+        <div class="question-text" id="q-text"></div>
+        <div class="options-wrap" id="q-options"></div>
+        <div style="text-align:right;">
+          <button type="button" class="pass-btn" onclick="doPass()">❓ わからない / パスする</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedback-box">
+        <h3 id="fb-title" style="margin:0 0 8px 0; font-size:1rem;"></h3>
+        <div id="fb-exp" style="white-space:pre-line; font-size:0.95rem; line-height:1.5; margin-bottom:10px;"></div>
+        <div id="fb-advice" style="white-space:pre-line; font-size:0.88rem; color:#2d3748; background:rgba(255,255,255,0.75); padding:10px; border-radius:6px;"></div>
+        <button type="button" class="next-btn" id="next-btn" onclick="goNextQuestion()">次の問題へ進む ➔</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var GAS_URL = "https://script.google.com/macros/s/AKfycbwHIzZtdHwsuaP-fi4KYQBtwyA7iMfM9zW6RJbkrQ2WNJqdv4xzn7lGGO2sh-RNl6kd/exec";
+
+  var chaptersData = [];
+  var questionsData = [];
+  var quizQueue = [];
+  var currentPos = 0;
+  var okCount = 0;
+  var passIds = [];
+
+  function normalizeChapterId(rawId) {
+    var id = String(rawId || "").trim();
+    if (id === "fr_bourgogne") return "fr_burgundy";
+    return id;
+  }
+
+  function parseOptions(raw) {
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw === "string") {
+      var s = raw.trim();
+      if (!s) return [];
+      if (s.charAt(0) === "[") {
+        try {
+          var arr = JSON.parse(s);
+          if (Array.isArray(arr)) return arr;
+        } catch (e) {}
+      }
+      return s.split(/\r?\n/);
+    }
+    return [];
+  }
+
+  function loadSheetData() {
+    var statusNode = document.getElementById("sync-status");
+    if (!statusNode) return;
+    fetch(GAS_URL)
+      .then(function(res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function(json) {
+        chaptersData = Array.isArray(json.chapters) ? json.chapters : [];
+        questionsData = Array.isArray(json.questions) ? json.questions : [];
+        statusNode.textContent = "スプレッドシート連携中：チャプター " + chaptersData.length + "件 / 問題 " + questionsData.length + "問";
+      })
+      .catch(function(err) {
+        statusNode.textContent = "読み込みエラー：" + (err && err.message ? err.message : "通信失敗");
+      });
+  }
+
+  loadSheetData();
+
+  function goScreen(id) {
+    var screens = document.querySelectorAll(".screen");
+    for (var i = 0; i < screens.length; i++) {
+      screens[i].classList.remove("active");
+    }
+    var el = document.getElementById(id);
+    if (el) {
+      el.classList.add("active");
+    }
+    var homeBtn = document.getElementById("home-btn");
+    var showBtn = (id !== "screen-lp" && id !== "screen-checkout");
+    homeBtn.style.display = showBtn ? "block" : "none";
+    document.getElementById("pass-count").textContent = passIds.length;
+  }
+
+  function openCategories() {
+    goScreen("screen-categories");
+    var box = document.getElementById("category-list");
+    box.innerHTML = "";
+    var seen = {};
+    var cats = [];
+    for (var i = 0; i < chaptersData.length; i++) {
+      var c = String(chaptersData[i].category || "").trim();
+      if (c && !seen[c]) {
+        seen[c] = true;
+        cats.push(c);
+      }
+    }
+    if (cats.length === 0) {
+      box.innerHTML = "<p>大分類データがありません。ダッシュボードのステータス表示を確認してください。</p>";
+      return;
+    }
+    for (var j = 0; j < cats.length; j++) {
+      (function(catName) {
+        var row = document.createElement("div");
+        row.className = "list-row";
+        row.innerHTML = "<strong>" + catName + "</strong><span>▶ 選択</span>";
+        row.onclick = function() { openChapters(catName); };
+        box.appendChild(row);
+      })(cats[j]);
+    }
+  }
+
+  function openChapters(catName) {
+    goScreen("screen-chapters");
+    document.getElementById("chapter-heading").textContent = "大分類：" + catName;
+    var box = document.getElementById("chapter-list");
+    box.innerHTML = "";
+    for (var i = 0; i < chaptersData.length; i++) {
+      if (String(chaptersData[i].category || "").trim() === catName) {
+        (function(ch) {
+          var row = document.createElement("div");
+          row.className = "list-row";
+          row.innerHTML = "<strong>" + ch.title + "</strong><span>▶ 解く</span>";
+          row.onclick = function() { startChapterQuiz(ch.chapter_id, ch.title); };
+          box.appendChild(row);
+        })(chaptersData[i]);
+      }
+    }
+  }
+
+  function startChapterQuiz(chapterId, title) {
+    var targetId = normalizeChapterId(chapterId);
+    var list = [];
+    for (var i = 0; i < questionsData.length; i++) {
+      var q = questionsData[i];
+      if (!q || !q.question_text) continue;
+      if (normalizeChapterId(q.chapter_id) === targetId) {
+        list.push(q);
+      }
+    }
+    if (list.length === 0) {
+      alert("このチャプターにはまだ問題がありません。");
+      return;
+    }
+    beginQuiz(list, title);
+  }
+
+  function startPassQuiz() {
+    if (passIds.length === 0) {
+      alert("現在、パスした問題はありません。");
+      return;
+    }
+    var list = [];
+    for (var i = 0; i < questionsData.length; i++) {
+      if (passIds.indexOf(questionsData[i].id) !== -1) {
+        list.push(questionsData[i]);
+      }
+    }
+    beginQuiz(list, "🔥 弱点・パス問題一網打尽モード");
+  }
+
+  function startMockQuiz() {
+    var valid = [];
+    for (var i = 0; i < questionsData.length; i++) {
+      if (questionsData[i] && questionsData[i].question_text) {
+        valid.push(questionsData[i]);
+      }
+    }
+    if (valid.length === 0) {
+      alert("問題がありません。");
+      return;
+    }
+    var copy = valid.slice();
+    copy.sort(function() { return 0.5 - Math.random(); });
+    beginQuiz(copy.slice(0, Math.min(120, copy.length)), "🏆 総合模試");
+  }
+
+  function beginQuiz(list, title) {
+    quizQueue = list.slice();
+    quizQueue.sort(function() { return 0.5 - Math.random(); });
+    currentPos = 0;
+    okCount = 0;
+    document.getElementById("quiz-title").textContent = title;
+    goScreen("screen-quiz");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    if (currentPos >= quizQueue.length) {
+      renderSummary();
+      return;
+    }
+    var q = quizQueue[currentPos];
+    document.getElementById("quiz-progress").textContent = "問題 " + (currentPos + 1) + " / " + quizQueue.length;
+    updateRate();
+    document.getElementById("q-text").textContent = q.question_text || "";
+
+    var opts = parseOptions(q.options);
+    var wrap = document.getElementById("q-options");
+    wrap.innerHTML = "";
+    for (var i = 0; i < opts.length; i++) {
+      (function(optText) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = optText;
+        btn.onclick = function() {
+          var chosen = String(optText).trim().charAt(0).toUpperCase();
+          var ans = String(q.answer || "").trim().charAt(0).toUpperCase();
+          showResult(chosen === ans, ans, q);
+        };
+        wrap.appendChild(btn);
+      })(opts[i]);
+    }
+    document.getElementById("quiz-body").style.display = "block";
+    document.getElementById("feedback-box").style.display = "none";
+    document.getElementById("next-btn").style.display = "block";
+  }
+
+  function showResult(isCorrect, ans, q) {
+    document.getElementById("quiz-body").style.display = "none";
+    var fb = document.getElementById("feedback-box");
+    fb.style.display = "block";
+    if (isCorrect) {
+      okCount++;
+      fb.className = "feedback ok";
+      document.getElementById("fb-title").textContent = "✨ 正解！";
+      passIds = passIds.filter(function(id) { return id !== q.id; });
+    } else {
+      fb.className = "feedback ng";
+      document.getElementById("fb-title").textContent = "❌ 不正解（正解：" + ans + "）";
+    }
+    document.getElementById("fb-exp").textContent = "【解説】\n" + (q.explanation || "解説はありません。");
+    document.getElementById("fb-advice").textContent = q.advice ? "【ポイント】\n" + q.advice : "";
+    updateRate();
+  }
+
+  function doPass() {
+    var q = quizQueue[currentPos];
+    if (passIds.indexOf(q.id) === -1) {
+      passIds.push(q.id);
+    }
+    document.getElementById("quiz-body").style.display = "none";
+    var fb = document.getElementById("feedback-box");
+    fb.style.display = "block";
+    fb.className = "feedback pass";
+    document.getElementById("fb-title").textContent = "❓ パス（要復習に追加）";
+    document.getElementById("fb-exp").textContent = "【正解】" + (q.answer || "") + "\n\n【解説】\n" + (q.explanation || "");
+    document.getElementById("fb-advice").textContent = q.advice ? "【ポイント】\n" + q.advice : "";
+    updateRate();
+  }
+
+  function updateRate() {
+    var rate = quizQueue.length > 0 ? Math.round((okCount / quizQueue.length) * 100) : 0;
+    document.getElementById("quiz-rate").textContent = rate;
+    document.getElementById("pass-count").textContent = passIds.length;
+  }
+
+  function goNextQuestion() {
+    currentPos++;
+    renderQuestion();
+  }
+
+  function renderSummary() {
+    var rate = quizQueue.length > 0 ? Math.round((okCount / quizQueue.length) * 100) : 0;
+    document.getElementById("quiz-body").style.display = "none";
+    var fb = document.getElementById("feedback-box");
+    fb.style.display = "block";
+    fb.className = "feedback";
+    document.getElementById("fb-title").textContent = "🎉 結果レポート";
+    document.getElementById("fb-exp").textContent = "正解数：" + okCount + " / " + quizQueue.length + " 問\n正答率：" + rate + "%\nパス累積：" + passIds.length + " 問";
+    document.getElementById("fb-advice").textContent = "ホームに戻って復習や別の章に挑戦しましょう。";
+    document.getElementById("next-btn").style.display = "none";
+  }
+</script>
+</body>
+</html>
