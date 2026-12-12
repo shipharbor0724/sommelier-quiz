@@ -94,6 +94,47 @@
       width: 100%;
       margin-top: 12px;
     }
+    .auth-box {
+      border: 1px solid #e2e8f0;
+      padding: 18px;
+      border-radius: 8px;
+      margin-top: 14px;
+      background: #fafafa;
+    }
+    .passcode-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 2px solid #cbd5e0;
+      border-radius: 8px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+    .passcode-input:focus {
+      outline: none;
+      border-color: #2c3e50;
+    }
+    .auth-error {
+      color: #c53030;
+      font-size: 0.88rem;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+    .logout-btn {
+      background: transparent;
+      border: 1px solid #cbd5e0;
+      color: #4a5568;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .logout-btn:hover {
+      background: #f7fafc;
+      border-color: #2c3e50;
+    }
     .shortcut-guide {
       background: #fdf8f8;
       border: 1px solid #e0c8cb;
@@ -267,7 +308,7 @@
       <div class="hero">
         <h2>絶対合格への全問題。<br>あなたの実力を証明する、合格への道。</h2>
         <p>章ごとの直結テスト、パス機能、そして本番比率を意識した総合模試で合格を掴む。</p>
-        <button type="button" class="btn-primary" onclick="goScreen('screen-checkout')">問題を解く（月額サブスク）</button>
+        <button type="button" class="btn-primary" onclick="goScreen('screen-checkout')">会員ログイン・問題を解く</button>
 
         <div class="shortcut-guide">
           <div class="shortcut-guide-title">📱 次回から1タップで開く方法</div>
@@ -283,10 +324,23 @@
 
     <div id="screen-checkout" class="screen">
       <button type="button" class="back-btn" onclick="goScreen('screen-lp')">＜ 戻る</button>
-      <h2>会員登録 ＆ サブスク決済</h2>
-      <p style="font-size:0.9rem; color:#666;">※Stripe決済エリア</p>
-      <div style="border:1px solid #e2e8f0; padding:18px; border-radius:8px; margin-top:14px;">
-        <button type="button" class="btn-secondary" onclick="goScreen('screen-dashboard')">テストログイン（開発確認用） ➔</button>
+      <h2>会員合言葉ログイン</h2>
+      <p style="font-size:0.9rem; color:#666; line-height:1.6;">
+        決済完了後のご案内または領収書メールに記載された「合言葉」を入力してください。
+      </p>
+
+      <div class="auth-box">
+        <label for="passcode-input" style="font-weight:bold; font-size:0.92rem; color:#2c3e50;">合言葉</label>
+        <input
+          type="password"
+          id="passcode-input"
+          class="passcode-input"
+          placeholder="合言葉を入力"
+          autocomplete="off"
+          onkeydown="if(event.key==='Enter'){ verifyPasscode(); }"
+        >
+        <button type="button" class="btn-primary" onclick="verifyPasscode()">合言葉を確認して進む ➔</button>
+        <div id="auth-error" class="auth-error" aria-live="polite"></div>
       </div>
     </div>
 
@@ -317,6 +371,10 @@
       <div class="card" onclick="startMockQuiz()" style="border-left:4px solid #c0392b;">
         <h3>🏆 総合模試（最大120問）</h3>
         <p>登録されている問題からランダムに出題して実力を試す。</p>
+      </div>
+
+      <div style="text-align:right;">
+        <button type="button" class="logout-btn" onclick="logoutMember()">合言葉をリセット（ログアウト）</button>
       </div>
     </div>
 
@@ -361,6 +419,8 @@
 
 <script>
   var GAS_URL = "https://script.google.com/macros/s/AKfycbwHIzZtdHwsuaP-fi4KYQBtwyA7iMfM9zW6RJbkrQ2WNJqdv4xzn7lGGO2sh-RNl6kd/exec";
+  var MEMBER_PASSCODE = "wine2027";
+  var AUTH_STORAGE_KEY = "sommelier_quiz_member_auth_v1";
 
   var chaptersData = [
     { chapter_id: "fr_bordeaux", title: "ボルドー（メドック、右岸、格付け）", category: "フランス" },
@@ -393,6 +453,46 @@
   var currentPos = 0;
   var okCount = 0;
   var passIds = [];
+
+  function isMemberAuthenticated() {
+    try {
+      return localStorage.getItem(AUTH_STORAGE_KEY) === MEMBER_PASSCODE;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setMemberAuthenticated(enabled) {
+    try {
+      if (enabled) {
+        localStorage.setItem(AUTH_STORAGE_KEY, MEMBER_PASSCODE);
+      } else {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function verifyPasscode() {
+    var inputEl = document.getElementById("passcode-input");
+    var errEl = document.getElementById("auth-error");
+    var val = inputEl ? String(inputEl.value || "").trim() : "";
+
+    if (val === MEMBER_PASSCODE) {
+      if (errEl) errEl.textContent = "";
+      if (inputEl) inputEl.value = "";
+      setMemberAuthenticated(true);
+      goScreen("screen-dashboard", true);
+    } else {
+      if (errEl) errEl.textContent = "合言葉が正しくありません。案内メールまたは決済完了画面をご確認ください。";
+    }
+  }
+
+  function logoutMember() {
+    setMemberAuthenticated(false);
+    var errEl = document.getElementById("auth-error");
+    if (errEl) errEl.textContent = "";
+    goScreen("screen-checkout", true);
+  }
 
   function parseOptions(raw) {
     if (Array.isArray(raw)) return raw;
@@ -434,7 +534,17 @@
 
   loadSheetData();
 
-  function goScreen(id) {
+  function goScreen(id, bypassAuthCheck) {
+    var protectedScreens = {
+      "screen-dashboard": true,
+      "screen-categories": true,
+      "screen-chapters": true,
+      "screen-quiz": true
+    };
+    if (!bypassAuthCheck && protectedScreens[id] && !isMemberAuthenticated()) {
+      id = "screen-checkout";
+    }
+
     var screens = document.querySelectorAll(".screen");
     for (var i = 0; i < screens.length; i++) {
       screens[i].classList.remove("active");
@@ -444,12 +554,16 @@
       el.classList.add("active");
     }
     var homeBtn = document.getElementById("home-btn");
-    var showBtn = (id !== "screen-lp" && id !== "screen-checkout");
+    var showBtn = (id !== "screen-lp" && id !== "screen-checkout") && isMemberAuthenticated();
     homeBtn.style.display = showBtn ? "block" : "none";
     document.getElementById("pass-count").textContent = passIds.length;
   }
 
   function openCategories() {
+    if (!isMemberAuthenticated()) {
+      goScreen("screen-checkout");
+      return;
+    }
     goScreen("screen-categories");
     var box = document.getElementById("category-list");
     box.innerHTML = "";
@@ -474,6 +588,10 @@
   }
 
   function openChapters(catName) {
+    if (!isMemberAuthenticated()) {
+      goScreen("screen-checkout");
+      return;
+    }
     goScreen("screen-chapters");
     document.getElementById("chapter-heading").textContent = "大分類：" + catName;
     var box = document.getElementById("chapter-list");
@@ -492,6 +610,10 @@
   }
 
   function startChapterQuiz(chapterId, title) {
+    if (!isMemberAuthenticated()) {
+      goScreen("screen-checkout");
+      return;
+    }
     var list = [];
     for (var i = 0; i < questionsData.length; i++) {
       if (String(questionsData[i].chapter_id || "").trim() === String(chapterId || "").trim()) {
@@ -506,6 +628,10 @@
   }
 
   function startPassQuiz() {
+    if (!isMemberAuthenticated()) {
+      goScreen("screen-checkout");
+      return;
+    }
     if (passIds.length === 0) {
       alert("現在、パスした問題はありません。");
       return;
@@ -520,6 +646,10 @@
   }
 
   function startMockQuiz() {
+    if (!isMemberAuthenticated()) {
+      goScreen("screen-checkout");
+      return;
+    }
     var copy = questionsData.slice();
     copy.sort(function() { return 0.5 - Math.random(); });
     beginQuiz(copy.slice(0, Math.min(120, copy.length)), "🏆 総合模試");
