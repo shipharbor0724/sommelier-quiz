@@ -311,18 +311,37 @@
 <script>
   var GAS_URL = "https://script.google.com/macros/s/AKfycbwHIzZtdHwsuaP-fi4KYQBtwyA7iMfM9zW6RJbkrQ2WNJqdv4xzn7lGGO2sh-RNl6kd/exec";
 
-  var chaptersData = [];
-  var questionsData = [];
+  var chaptersData = [
+    { chapter_id: "fr_bordeaux", title: "ボルドー（メドック、右岸、格付け）", category: "フランス" },
+    { chapter_id: "fr_burgundy", title: "ブルゴーニュ（コート・ド・ニュイ、ボーヌ、特級畑）", category: "フランス" },
+    { chapter_id: "gen_law", title: "EU法規・原産地呼称制度・サステイナビリティ", category: "総合論・ブドウ栽培・醸造学・法規" }
+  ];
+
+  var questionsData = [
+    {
+      id: "1",
+      chapter_id: "fr_bordeaux",
+      question_text: "メドック格付け第1級に列せられているシャトーのうち、グラーヴ地区（ペサック・レオニャン）に唯一位置しているシャトーはどれか？",
+      options: ["A. Ch. Margaux", "B. Ch. Haut-Brion", "C. Ch. Latour", "D. Ch. Mouton Rothschild"],
+      answer: "B",
+      explanation: "オー・ブリオンはメドックの格付けでありながらグラーヴ地区にあります。",
+      advice: "「メドックなのにグラーヴ」という例外は試験の定番ポイントです。"
+    },
+    {
+      id: "16",
+      chapter_id: "fr_burgundy",
+      question_text: "ブルゴーニュ地方コート・ド・ニュイ地区で、赤ワインのみが認められているグラン・クリュを選べ。",
+      options: ["A. Corton", "B. Musigny", "C. Chambertin", "D. Chablis Grand Cru"],
+      answer: "C",
+      explanation: "シャンベルタン（Chambertin）は赤ワインのみが認められている特級畑です。",
+      advice: "コート・ド・ニュイの特級畑で白が認められているのはミュジニーのみです。"
+    }
+  ];
+
   var quizQueue = [];
   var currentPos = 0;
   var okCount = 0;
   var passIds = [];
-
-  function normalizeChapterId(rawId) {
-    var id = String(rawId || "").trim();
-    if (id === "fr_bourgogne") return "fr_burgundy";
-    return id;
-  }
 
   function parseOptions(raw) {
     if (Array.isArray(raw)) return raw;
@@ -349,12 +368,16 @@
         return res.json();
       })
       .then(function(json) {
-        chaptersData = Array.isArray(json.chapters) ? json.chapters : [];
-        questionsData = Array.isArray(json.questions) ? json.questions : [];
+        if (Array.isArray(json.chapters) && json.chapters.length > 0) {
+          chaptersData = json.chapters;
+        }
+        if (Array.isArray(json.questions) && json.questions.length > 0) {
+          questionsData = json.questions;
+        }
         statusNode.textContent = "スプレッドシート連携中：チャプター " + chaptersData.length + "件 / 問題 " + questionsData.length + "問";
       })
-      .catch(function(err) {
-        statusNode.textContent = "読み込みエラー：" + (err && err.message ? err.message : "通信失敗");
+      .catch(function() {
+        statusNode.textContent = "ローカル確認モード（サンプル問題で動作中）";
       });
   }
 
@@ -388,10 +411,6 @@
         cats.push(c);
       }
     }
-    if (cats.length === 0) {
-      box.innerHTML = "<p>大分類データがありません。ダッシュボードのステータス表示を確認してください。</p>";
-      return;
-    }
     for (var j = 0; j < cats.length; j++) {
       (function(catName) {
         var row = document.createElement("div");
@@ -422,13 +441,10 @@
   }
 
   function startChapterQuiz(chapterId, title) {
-    var targetId = normalizeChapterId(chapterId);
     var list = [];
     for (var i = 0; i < questionsData.length; i++) {
-      var q = questionsData[i];
-      if (!q || !q.question_text) continue;
-      if (normalizeChapterId(q.chapter_id) === targetId) {
-        list.push(q);
+      if (String(questionsData[i].chapter_id || "").trim() === String(chapterId || "").trim()) {
+        list.push(questionsData[i]);
       }
     }
     if (list.length === 0) {
@@ -453,24 +469,13 @@
   }
 
   function startMockQuiz() {
-    var valid = [];
-    for (var i = 0; i < questionsData.length; i++) {
-      if (questionsData[i] && questionsData[i].question_text) {
-        valid.push(questionsData[i]);
-      }
-    }
-    if (valid.length === 0) {
-      alert("問題がありません。");
-      return;
-    }
-    var copy = valid.slice();
+    var copy = questionsData.slice();
     copy.sort(function() { return 0.5 - Math.random(); });
     beginQuiz(copy.slice(0, Math.min(120, copy.length)), "🏆 総合模試");
   }
 
   function beginQuiz(list, title) {
     quizQueue = list.slice();
-    quizQueue.sort(function() { return 0.5 - Math.random(); });
     currentPos = 0;
     okCount = 0;
     document.getElementById("quiz-title").textContent = title;
@@ -523,8 +528,8 @@
       fb.className = "feedback ng";
       document.getElementById("fb-title").textContent = "❌ 不正解（正解：" + ans + "）";
     }
-    document.getElementById("fb-exp").textContent = "【解説】\n" + (q.explanation || "解説はありません。");
-    document.getElementById("fb-advice").textContent = q.advice ? "【ポイント】\n" + q.advice : "";
+    document.getElementById("fb-exp").textContent = "【解説】\n" + (q.explanation || "");
+    document.getElementById("fb-advice").textContent = "【ポイント】\n" + (q.advice || "");
     updateRate();
   }
 
@@ -539,7 +544,7 @@
     fb.className = "feedback pass";
     document.getElementById("fb-title").textContent = "❓ パス（要復習に追加）";
     document.getElementById("fb-exp").textContent = "【正解】" + (q.answer || "") + "\n\n【解説】\n" + (q.explanation || "");
-    document.getElementById("fb-advice").textContent = q.advice ? "【ポイント】\n" + q.advice : "";
+    document.getElementById("fb-advice").textContent = "【ポイント】\n" + (q.advice || "");
     updateRate();
   }
 
