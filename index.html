@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">　
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ソムリエ試験対策「合格への一歩」</title>
   <style>
     body {
@@ -93,6 +93,37 @@
       cursor: pointer;
       width: 100%;
       margin-top: 12px;
+    }
+    .shortcut-guide {
+      background: #fdf8f8;
+      border: 1px solid #e0c8cb;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #333333;
+      text-align: left;
+    }
+    .shortcut-guide-title {
+      font-weight: bold;
+      color: #722f37;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+    }
+    .shortcut-guide ul {
+      margin: 6px 0 8px 0;
+      padding-left: 18px;
+      font-size: 0.82rem;
+      color: #4a5568;
+    }
+    .shortcut-guide li {
+      margin-bottom: 4px;
+    }
+    .shortcut-guide-note {
+      margin: 0;
+      font-size: 0.78rem;
+      color: #666666;
     }
     .card {
       background: #ffffff;
@@ -237,6 +268,16 @@
         <h2>絶対合格への全問題。<br>あなたの実力を証明する、合格への道。</h2>
         <p>章ごとの直結テスト、パス機能、そして本番比率を意識した総合模試で合格を掴む。</p>
         <button type="button" class="btn-primary" onclick="goScreen('screen-checkout')">問題を解く（月額サブスク）</button>
+
+        <div class="shortcut-guide">
+          <div class="shortcut-guide-title">📱 次回から1タップで開く方法</div>
+          <p style="margin:0 0 6px 0; font-size:0.84rem;">毎日のスキマ時間で演習できるよう、スマホのホーム画面に追加（PCはブックマーク）しておくと便利です。</p>
+          <ul>
+            <li><strong>iPhone（Safari）：</strong>画面下の「共有ボタン（□に↑）」→「ホーム画面に追加」</li>
+            <li><strong>Android（Chrome）：</strong>右上の「︙」→「ホーム画面に追加」</li>
+          </ul>
+          <p class="shortcut-guide-note">※URLを忘れた場合は、ワイン合格ラボのサイト内「会員ログイン」やStripeの領収書メールからいつでも再アクセスできます。</p>
+        </div>
       </div>
     </div>
 
@@ -253,6 +294,16 @@
       <div class="status-box">
         <div><strong>蓄積パス問題（要復習）：</strong><span id="pass-count">0</span> 問</div>
         <div id="sync-status" style="margin-top:6px; font-size:0.84rem; color:#555;">スプレッドシートを確認中...</div>
+      </div>
+
+      <div class="shortcut-guide">
+        <div class="shortcut-guide-title">📱 今すぐスマホのホーム画面に追加して1タップ起動</div>
+        <p style="margin:0 0 6px 0; font-size:0.84rem;">毎回ブラウザで探さなくても、ホーム画面のアイコンからすぐに演習を始められます。</p>
+        <ul>
+          <li><strong>iPhone（Safari）：</strong>画面下の「共有ボタン（□に↑）」→「ホーム画面に追加」</li>
+          <li><strong>Android（Chrome）：</strong>右上の「︙」→「ホーム画面に追加」</li>
+        </ul>
+        <p class="shortcut-guide-note">※迷ったときは、ワイン合格ラボのサイト内「会員ログイン」またはStripeの領収書メールからアクセスしてください。</p>
       </div>
 
       <div class="card" onclick="openCategories()">
