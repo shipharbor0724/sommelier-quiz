@@ -335,7 +335,7 @@
   </header>
 
   <div class="content">
-    <div id="screen-lp" class="screen active">
+    <div id="screen-lp" class="screen">
       <div class="hero">
         <h2>絶対合格への全問題。<br>あなたの実力を証明する、合格への道。</h2>
         <p>章ごとの直結テスト、パス機能、そして本番比率を意識した総合模試で合格を掴む。</p>
@@ -601,8 +601,6 @@
       });
   }
 
-  loadSheetData();
-
   function goScreen(id, bypassAuthCheck) {
     var protectedScreens = {
       "screen-dashboard": true,
@@ -627,6 +625,17 @@
     homeBtn.style.display = showBtn ? "block" : "none";
     document.getElementById("pass-count").textContent = passIds.length;
   }
+
+  function initApp() {
+    if (isMemberAuthenticated()) {
+      goScreen("screen-dashboard", true);
+    } else {
+      goScreen("screen-lp", true);
+    }
+    loadSheetData();
+  }
+
+  initApp();
 
   function openCategories() {
     if (!isMemberAuthenticated()) {
