@@ -101,25 +101,56 @@
       margin-top: 14px;
       background: #fafafa;
     }
+    .passcode-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+      margin-bottom: 12px;
+    }
     .passcode-input {
-      width: 100%;
+      flex: 1;
       box-sizing: border-box;
       padding: 12px 14px;
       font-size: 1rem;
       border: 2px solid #cbd5e0;
       border-radius: 8px;
-      margin-top: 8px;
-      margin-bottom: 10px;
+      background: #ffffff;
     }
     .passcode-input:focus {
       outline: none;
       border-color: #2c3e50;
     }
+    .toggle-pass-btn {
+      background: #edf2f7;
+      border: 1px solid #cbd5e0;
+      color: #2d3748;
+      padding: 12px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .auth-error {
       color: #c53030;
       font-size: 0.88rem;
-      margin-top: 8px;
+      margin-top: 10px;
+      line-height: 1.5;
       min-height: 1.2em;
+    }
+    .help-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.82rem;
+      color: #4a5568;
+      line-height: 1.65;
+    }
+    .help-box strong {
+      color: #2c3e50;
     }
     .logout-btn {
       background: transparent;
@@ -324,23 +355,33 @@
 
     <div id="screen-checkout" class="screen">
       <button type="button" class="back-btn" onclick="goScreen('screen-lp')">＜ 戻る</button>
-      <h2>会員合言葉ログイン</h2>
-      <p style="font-size:0.9rem; color:#666; line-height:1.6;">
-        決済完了後のご案内または領収書メールに記載された「合言葉」を入力してください。
+      <h2>会員ログイン（合言葉入力）</h2>
+      <p style="font-size:0.9rem; color:#555; line-height:1.65;">
+        ご登録ありがとうございます。決済完了後のご案内または領収書メールに記載された「合言葉」を入力すると、すぐに問題演習を始められます。
       </p>
 
       <div class="auth-box">
         <label for="passcode-input" style="font-weight:bold; font-size:0.92rem; color:#2c3e50;">合言葉</label>
-        <input
-          type="password"
-          id="passcode-input"
-          class="passcode-input"
-          placeholder="合言葉を入力"
-          autocomplete="off"
-          onkeydown="if(event.key==='Enter'){ verifyPasscode(); }"
-        >
+        <div class="passcode-row">
+          <input
+            type="password"
+            id="passcode-input"
+            class="passcode-input"
+            placeholder="合言葉を入力してください"
+            autocomplete="off"
+            onkeydown="if(event.key==='Enter'){ verifyPasscode(); }"
+          >
+          <button type="button" id="toggle-pass-btn" class="toggle-pass-btn" onclick="togglePasscodeVisibility()">表示</button>
+        </div>
         <button type="button" class="btn-primary" onclick="verifyPasscode()">合言葉を確認して進む ➔</button>
         <div id="auth-error" class="auth-error" aria-live="polite"></div>
+      </div>
+
+      <div class="help-box">
+        <div><strong>💡 ログインの目安</strong></div>
+        <div>・一度合言葉を入力すると、お使いのブラウザに記憶されます（毎回入力する必要はありません）。</div>
+        <div>・合言葉が分からない場合は、決済後の案内画面やStripeの領収書メールをご確認ください。</div>
+        <div>・ログイン後はスマホのホーム画面に追加しておくと、次回から1タップで開けます。</div>
       </div>
     </div>
 
@@ -454,9 +495,13 @@
   var okCount = 0;
   var passIds = [];
 
+  function normalizePasscode(raw) {
+    return String(raw || "").trim().toLowerCase();
+  }
+
   function isMemberAuthenticated() {
     try {
-      return localStorage.getItem(AUTH_STORAGE_KEY) === MEMBER_PASSCODE;
+      return localStorage.getItem(AUTH_STORAGE_KEY) === normalizePasscode(MEMBER_PASSCODE);
     } catch (e) {
       return false;
     }
@@ -465,25 +510,49 @@
   function setMemberAuthenticated(enabled) {
     try {
       if (enabled) {
-        localStorage.setItem(AUTH_STORAGE_KEY, MEMBER_PASSCODE);
+        localStorage.setItem(AUTH_STORAGE_KEY, normalizePasscode(MEMBER_PASSCODE));
       } else {
         localStorage.removeItem(AUTH_STORAGE_KEY);
       }
     } catch (e) {}
   }
 
+  function togglePasscodeVisibility() {
+    var inputEl = document.getElementById("passcode-input");
+    var btnEl = document.getElementById("toggle-pass-btn");
+    if (!inputEl || !btnEl) return;
+    if (inputEl.type === "password") {
+      inputEl.type = "text";
+      btnEl.textContent = "隠す";
+    } else {
+      inputEl.type = "password";
+      btnEl.textContent = "表示";
+    }
+  }
+
   function verifyPasscode() {
     var inputEl = document.getElementById("passcode-input");
     var errEl = document.getElementById("auth-error");
-    var val = inputEl ? String(inputEl.value || "").trim() : "";
+    var val = normalizePasscode(inputEl ? inputEl.value : "");
 
-    if (val === MEMBER_PASSCODE) {
+    if (!val) {
+      if (errEl) errEl.textContent = "合言葉を入力してください。";
+      if (inputEl) inputEl.focus();
+      return;
+    }
+
+    if (val === normalizePasscode(MEMBER_PASSCODE)) {
       if (errEl) errEl.textContent = "";
-      if (inputEl) inputEl.value = "";
+      if (inputEl) {
+        inputEl.value = "";
+        inputEl.type = "password";
+      }
+      var btnEl = document.getElementById("toggle-pass-btn");
+      if (btnEl) btnEl.textContent = "表示";
       setMemberAuthenticated(true);
       goScreen("screen-dashboard", true);
     } else {
-      if (errEl) errEl.textContent = "合言葉が正しくありません。案内メールまたは決済完了画面をご確認ください。";
+      if (errEl) errEl.textContent = "合言葉が一致しません。半角英数字をご確認のうえ、決済完了後の案内またはStripeの領収書メールをご確認ください。";
     }
   }
 
